@@ -62,6 +62,7 @@ jobs:
 
           mkdir -p "$SITE_DIR/docs"
           cp website/index.html website/CNAME website/.nojekyll website/robots.txt "$SITE_DIR/"
+          cp -a website/assets "$SITE_DIR/"
           cp -a "$docs/." "$SITE_DIR/docs/"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

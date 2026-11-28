@@ -4,7 +4,7 @@ TODAY Infrastructure 的项目入口与官方文档站：
 
 | 地址 | 内容 |
 | --- | --- |
-| `https://today-infra.cn/` | [Infra Tech 框架项目页](https://infra-tech.cn/projects/today-infrastructure/) |
+| `https://today-infra.cn/` | TODAY Infrastructure 项目首页 |
 | `https://today-infra.cn/docs/` | TODAY Infrastructure 当前开发版参考手册 |
 
 文档源码维护在 [`today-infrastructure/infra-docs`](https://github.com/today-tech/today-infrastructure/tree/master/infra-docs)。历史版本与 Java API 文档发布由 [#409](https://github.com/today-tech/today-infrastructure/issues/409) 跟踪。
