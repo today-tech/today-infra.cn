@@ -1,0 +1,83 @@
+name: Deploy project site and documentation
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project site
+        uses: actions/checkout@v7
+        with:
+          path: website
+          persist-credentials: false
+      - name: Check out framework documentation
+        uses: actions/checkout@v7
+        with:
+          repository: today-tech/today-infrastructure
+          ref: master
+          path: framework
+          persist-credentials: false
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: liberica
+          java-version: '25'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Build Antora reference documentation
+        working-directory: framework
+        shell: bash
+        env:
+          URL: https://today-infra.cn/docs
+        run: |
+          # Keep the playbook beside the original so its relative paths still resolve.
+          playbook=antora-playbook-pages.yml
+          sed -e 's/redirect_facility: httpd/redirect_facility: static/' \
+              -e "s|primary-site-url: .*|primary-site-url: $URL|" \
+              infra-docs/antora-playbook.yml > "infra-docs/$playbook"
+          ./gradlew -DCI=true --no-daemon --no-configuration-cache --max-workers=4 :infra-docs:antora --playbook "$playbook"
+      - name: Assemble Pages artifact
+        shell: bash
+        env:
+          SITE_DIR: ${{ runner.temp }}/today-infra-site
+        run: |
+          docs=framework/infra-docs/build/site
+          test -s "$docs/index.html"
+          test -s "$docs/_/css/site.css"
+          test -d "$docs/gradle-plugin"
+          grep -Fq '<loc>https://today-infra.cn/docs/' "$docs/sitemap.xml"
+
+          mkdir -p "$SITE_DIR/docs"
+          cp website/index.html website/CNAME website/.nojekyll website/robots.txt "$SITE_DIR/"
+          cp -a "$docs/." "$SITE_DIR/docs/"
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/today-infra-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
