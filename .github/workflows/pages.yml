@@ -3,8 +3,6 @@ name: Deploy project site and documentation
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '23 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -52,9 +50,9 @@ jobs:
           done <<< "$archives"
       - name: Assemble Pages artifact
         shell: bash
-          ICP_RECORD: ${{ vars.ICP_RECORD }}
         env:
           SITE_DIR: ${{ runner.temp }}/today-infra-site
+          ICP_RECORD: ${{ vars.ICP_RECORD }}
         run: |
           mkdir -p "$SITE_DIR"
           cp website/index.html website/CNAME website/.nojekyll website/robots.txt "$SITE_DIR/"
