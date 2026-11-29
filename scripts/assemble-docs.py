@@ -14,6 +14,7 @@ from xml.etree import ElementTree
 
 
 BASE = 'https://today-infra.cn/docs/'
+ICP_RECORD = '蜀ICP备17031147号-5'
 VERSION = r'\d+\.\d+(?:\.\d+)?(?:-(?:Draft|Alpha|Beta|RC)\.\d+)?'
 LIMIT = 1_000_000_000  # GitHub Pages published site size limit
 FILES = ('reference/index.html', 'reference/_/css/site.css', 'reference/sitemap.xml',
@@ -98,7 +99,7 @@ def version_row(entry):
           f'<a href="{api}">Java API</a></li>')
 
 
-def assemble(site, snapshot, manifest_path, archives, template, icp_record=''):
+def assemble(site, snapshot, manifest_path, archives, template, icp_record=ICP_RECORD):
   latest, releases = archive_manifest(manifest_path)
   docs = site / 'docs'
   docs.mkdir()
@@ -163,5 +164,5 @@ if __name__ == '__main__':
   for option in ('site', 'snapshot', 'archives', 'template'):
     parser.add_argument(f'--{option}', required=True, type=Path)
   parser.add_argument('--manifest', dest='manifest_path', required=True, type=Path)
-  parser.add_argument('--icp-record', default='', help='ICP filing number shown in the site footer')
+  parser.add_argument('--icp-record', default=ICP_RECORD, help='ICP filing number shown in the site footer')
   assemble(**vars(parser.parse_args()))

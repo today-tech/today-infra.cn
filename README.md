@@ -18,7 +18,7 @@ TODAY Infrastructure 的项目入口与官方文档站：
 - 要启用框架仓库的自动触发，在 `today-infrastructure` 的 **Settings → Secrets and variables → Actions → Secrets** 添加 `DOCS_DEPLOY_TOKEN`。使用仅授权 `today-tech/today-infra.cn`、具备 **Actions: Read and write** 权限的细粒度令牌。未配置时，框架工作流会提示并跳过；仍可在官网仓库的 **Actions → Deploy project site and documentation → Run workflow** 选择 `main` 手动运行。
 - 官网首页和文档中心使用仓库内的 [`assets/logo.svg`](assets/logo.svg)，可直接本地预览。Antora 手册构建时仍从框架仓库的 `.idea/icon.svg` 取图标。
 - 根域名配置四条 A 记录：`185.199.108.153`、`185.199.109.153`、`185.199.110.153`、`185.199.111.153`。证书签发后在 Pages 设置中启用 **Enforce HTTPS**。
-- 在 **Settings → Secrets and variables → Actions → Variables** 设置仓库变量 `ICP_RECORD`，填写完整的 ICP 备案号（含网站序号）。下次构建后，首页和文档中心的页脚会显示备案号，并链接到工信部备案查询；未设置或留空时不显示。本地组装时可给 `scripts/assemble-docs.py` 传 `--icp-record '<备案号>'`。
+- 官网首页、文档中心和新生成的 Antora 参考手册在页脚显示「蜀ICP备17031147号-5」，并链接到工信部备案查询。备案号分别配置在本站的 `scripts/assemble-docs.py` 和框架仓库的 `infra-docs/antora-playbook.yml`。
 
 ### 归档一个版本
 
