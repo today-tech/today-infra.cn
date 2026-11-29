@@ -37,33 +37,31 @@ jobs:
           java-version: '25'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
-      - name: Build Antora reference documentation
-        working-directory: framework
-        shell: bash
+      - name: Build snapshot reference and Java API
+        run: bash website/scripts/build-docs.sh framework "$RUNNER_TEMP/snapshot" snapshot
+      - name: Download published version archives
         env:
-          URL: https://today-infra.cn/docs
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # Keep the playbook beside the original so its relative paths still resolve.
-          playbook=antora-playbook-pages.yml
-          sed -e 's/redirect_facility: httpd/redirect_facility: static/' \
-              -e "s|primary-site-url: .*|primary-site-url: $URL|" \
-              infra-docs/antora-playbook.yml > "infra-docs/$playbook"
-          ./gradlew -DCI=true --no-daemon --no-configuration-cache --max-workers=4 :infra-docs:antora --playbook "$playbook"
+          mkdir -p "$RUNNER_TEMP/archives"
+          archives=$(jq -r '.versions[].version' website/docs/releases.json)
+          while IFS= read -r version; do
+            [[ -n "$version" ]] || continue
+            gh release download docs-archives --repo "$GITHUB_REPOSITORY" \
+              --pattern "$version.zip" --dir "$RUNNER_TEMP/archives"
+          done <<< "$archives"
       - name: Assemble Pages artifact
         shell: bash
         env:
           SITE_DIR: ${{ runner.temp }}/today-infra-site
         run: |
-          docs=framework/infra-docs/build/site
-          test -s "$docs/index.html"
-          test -s "$docs/_/css/site.css"
-          test -d "$docs/gradle-plugin"
-          grep -Fq '<loc>https://today-infra.cn/docs/' "$docs/sitemap.xml"
-
-          mkdir -p "$SITE_DIR/docs"
+          mkdir -p "$SITE_DIR"
           cp website/index.html website/CNAME website/.nojekyll website/robots.txt "$SITE_DIR/"
           cp -a website/assets "$SITE_DIR/"
-          cp -a "$docs/." "$SITE_DIR/docs/"
+          cp framework/.idea/icon.svg "$SITE_DIR/assets/project-icon.svg"
+          python3 website/scripts/assemble-docs.py --site "$SITE_DIR" \
+            --snapshot "$RUNNER_TEMP/snapshot" --archives "$RUNNER_TEMP/archives" \
+            --manifest website/docs/releases.json --template website/docs/index.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:

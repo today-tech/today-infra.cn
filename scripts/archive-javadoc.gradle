@@ -1,0 +1,28 @@
+// Adapt historical Git tags without modifying their tracked sources.
+gradle.projectsEvaluated {
+  def docs = gradle.rootProject.findProject(':infra-docs')
+  if (docs == null) {
+    return
+  }
+  docs.tasks.named('api', Javadoc).configure { task ->
+    task.setSource(docs.files(docs.provider {
+      def files = []
+      def packages = [] as Set
+      gradle.rootProject.ext.moduleProjects.each { project ->
+        project.sourceSets.main.allJava.visit { entry ->
+          if (!entry.directory && (entry.name != 'package-info.java' || packages.add(entry.relativePath.pathString))) {
+            files.add(entry.file)
+          }
+        }
+      }
+      files
+    }))
+    task.failOnError = true
+    task.options.use = false
+    task.options.addBooleanOption('Werror', false)
+    task.options.addBooleanOption('Xdoclint:syntax,reference', false)
+    task.options.addBooleanOption('Xdoclint:syntax', true)
+    task.options.tags('apiNote:a:API Note:', 'implSpec:a:Implementation Requirements:', 'implNote:a:Implementation Note:',
+            'goal:X', 'requiresProject:X', 'threadSafe:X')
+  }
+}

@@ -1,0 +1,53 @@
+name: Build a versioned documentation archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Framework version without v, e.g. 5.0-Draft.9'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?(-(Draft|Alpha|Beta|RC)\.[0-9]+)?$ ]]
+      - uses: actions/checkout@v7
+        with:
+          path: website
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: today-tech/today-infrastructure
+          ref: refs/tags/v${{ inputs.version }}
+          path: framework
+          fetch-tags: true
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: liberica
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build and package the archive
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          bash website/scripts/build-docs.sh framework "$RUNNER_TEMP/version-docs" "$VERSION"
+          (cd "$RUNNER_TEMP/version-docs" && zip -qr "$RUNNER_TEMP/$VERSION.zip" .)
+          commit=$(cat "$RUNNER_TEMP/version-docs/commit.txt")
+          checksum=$(sha256sum "$RUNNER_TEMP/$VERSION.zip" | cut -d ' ' -f 1)
+          jq -n --arg version "$VERSION" --arg commit "$commit" --arg sha256 "$checksum" \
+            '{version:$version, commit:$commit, sha256:$sha256}' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docs-${{ inputs.version }}
+          path: ${{ runner.temp }}/${{ inputs.version }}.zip
+          if-no-files-found: error
