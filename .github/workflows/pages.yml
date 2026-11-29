@@ -57,7 +57,8 @@ jobs:
           mkdir -p "$SITE_DIR"
           cp website/index.html website/CNAME website/.nojekyll website/robots.txt "$SITE_DIR/"
           cp -a website/assets "$SITE_DIR/"
-          cp framework/.idea/icon.svg "$SITE_DIR/assets/project-icon.svg"
+          # Keep the previous public icon URL working for cached pages and bookmarks.
+          cp "$SITE_DIR/assets/logo.svg" "$SITE_DIR/assets/project-icon.svg"
           python3 website/scripts/assemble-docs.py --site "$SITE_DIR" \
             --snapshot "$RUNNER_TEMP/snapshot" --archives "$RUNNER_TEMP/archives" \
             --manifest website/docs/releases.json --template website/docs/index.html \

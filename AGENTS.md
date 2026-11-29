@@ -3,7 +3,7 @@
 ## 修改与预览
 
 - 本仓库维护静态官网和发布脚本；参考手册源码在 `today-tech/today-infrastructure` 的 `infra-docs/`，Java API 也由该框架仓库生成。
-- 在仓库根目录运行 `python3 -m http.server 8000` 预览首页，无需前端构建。Pages 打包时才把框架仓库的 `.idea/icon.svg` 复制为 `assets/project-icon.svg`；直接预览源码时缺图是预期行为。
+- 在仓库根目录运行 `python3 -m http.server 8000` 预览首页，无需前端构建；首页和文档中心共用仓库内的 `assets/logo.svg`。
 - `docs/index.html` 是模板：保留 `<!-- snapshot -->`、`<!-- latest -->`、`<!-- releases -->`。版本列表、`docs/versions.json` 和跳转页都由 `scripts/assemble-docs.py` 生成；预览完整文档站应从组装后的目录启动 HTTP 服务。
 
 ## 构建与归档
@@ -35,4 +35,3 @@
   BeanWrapperAutoGrowingTests 的……；infra-beans 对应测试全类通过”一类测试报告。
 - 若上游原测试或文档与代码一同提交，以生产行为为主题；仅测试或仅文档的独立提交才分别用 `:white_check_mark:` 或 `:memo:`。测试映射、运行命令及结果集中写入批末归档，不塞进每个提交正文。代码、原测试及适用中文文档优先放在同一个目标提交，不人为拆分凑数。
 - 提交信息可以按照上游的来，但是要保证中文
-
