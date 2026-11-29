@@ -22,7 +22,7 @@ TODAY Infrastructure 的项目入口与官方文档站：
 
 ### 归档一个版本
 
-1. 在 GitHub 上确认框架仓库存在对应的 `v<version>` 标签。手动运行 [归档工作流](.github/workflows/docs-archive.yml)，输入不带 `v` 的版本号。
+1. 1.0 系列非 SNAPSHOT 版本发布并通过 Maven Central 和 Gradle Plugin Portal 的同步检查后，框架的 [Release 工作流](https://github.com/today-tech/today-infrastructure/blob/master/.github/workflows/release.yml) 使用 `DOCS_DEPLOY_TOKEN` 自动触发官网的[归档工作流](.github/workflows/docs-archive.yml)。归档从 `v<version>` 标签构建并校验它与发布流水线使用的提交一致。如需手动补建，在官网 Actions 中运行归档工作流并输入不带 `v` 的版本号。
 2. 从工作流下载 `<version>.zip`，加入本仓库的 `docs-archives` GitHub Release，无需将生成文件提交到 Git。
 3. 将工作流提供的 `version`、`commit` 和 `sha256` 写入 [`docs/releases.json`](docs/releases.json) 的 `versions`。首次归档之后保留 ZIP 和条目原样；重新部署会检查摘要和版本身份。
 4. 要将某个归档设为推荐版本，显式更新 `latest` 字段。`null` 表示尚无推荐版本，不会自动把开发版当作推荐版。
