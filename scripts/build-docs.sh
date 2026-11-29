@@ -53,6 +53,30 @@ test -s "$api/index.html"
 test -s "$api/element-list"
 test -s "$api/allclasses-index.html"
 
+# Serve changed styles under a new URL while retaining site.css for cached HTML.
+python3 - "$reference" <<'PY'
+import hashlib
+import re
+import sys
+from pathlib import Path
+
+reference = Path(sys.argv[1])
+stylesheet = reference / '_/css/site.css'
+content = stylesheet.read_bytes()
+fingerprint = hashlib.sha256(content).hexdigest()[:16]
+filename = f'site.{fingerprint}.css'
+stylesheet.with_name(filename).write_bytes(content)
+
+link = re.compile(r'(<link rel="stylesheet" href="[^"<>]*/_/css/)site\.css(")')
+for page in reference.rglob('*.html'):
+  source = page.read_text(encoding='utf-8')
+  updated = link.sub(lambda match: f'{match[1]}{filename}{match[2]}', source, count=1)
+  if page == reference / 'index.html' and updated == source:
+    raise SystemExit('Antora home page is missing the expected stylesheet link')
+  if updated != source:
+    page.write_text(updated, encoding='utf-8')
+PY
+
 mkdir -p "$destination"
 cp -a "$reference" "$destination/reference"
 cp -a "$api" "$destination/api"
