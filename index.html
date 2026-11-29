@@ -26,7 +26,12 @@
         <a href="https://github.com/today-tech/today-infrastructure">GitHub ↗</a>
       </nav>
       <div class="header-actions">
-        <button class="theme-toggle" type="button" aria-pressed="false" hidden>深色模式</button>
+        <button class="theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" hidden>
+          <span class="theme-toggle-icon" aria-hidden="true">
+            <svg class="sun" width="14" height="14"><use href="assets/theme-icons.svg#sun"></use></svg>
+            <svg class="moon" width="10.5" height="14"><use href="assets/theme-icons.svg#moon"></use></svg>
+          </span>
+        </button>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
           <span class="sr-only">打开导航</span><span aria-hidden="true"></span><span aria-hidden="true"></span>
         </button>

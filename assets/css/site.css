@@ -60,7 +60,6 @@ button { font: inherit; }
   border: 0;
   border-radius: 6px;
   background: transparent;
-  font-size: 0;
   cursor: pointer;
 }
 .theme-toggle::before {
@@ -70,7 +69,7 @@ button { font: inherit; }
   background: #d7e7e7;
   content: '';
 }
-.theme-toggle::after {
+.theme-toggle-icon {
   position: absolute;
   top: 8px;
   left: 2px;
@@ -81,12 +80,12 @@ button { font: inherit; }
   border-radius: 50%;
   background: #000;
   color: #fff;
-  font: 18px/1 Arial, sans-serif;
-  content: '☀';
   transition: transform .2s ease;
 }
 .theme-toggle[aria-pressed='true']::before { background: #41464b; }
-.theme-toggle[aria-pressed='true']::after { transform: translateX(12px); background: #fff; color: #000; content: '☾'; }
+.theme-toggle[aria-pressed='true'] .theme-toggle-icon { transform: translateX(12px); background: #fff; color: #000; }
+.theme-toggle .moon, .theme-toggle[aria-pressed='true'] .sun { display: none; }
+.theme-toggle[aria-pressed='true'] .moon { display: block; }
 .menu-toggle { display: none; border: 0; background: transparent; padding: 10px; cursor: pointer; }
 .menu-toggle > span:not(.sr-only) { display: block; width: 22px; height: 1px; margin: 5px; background: var(--ink); }
 .hero { overflow: hidden; }
@@ -237,5 +236,5 @@ h1 em, h2 em { color: var(--accent-text); font-style: normal; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .button { transition: none; }
-  .theme-toggle::after { transition: none; }
+  .theme-toggle-icon { transition: none; }
 }
