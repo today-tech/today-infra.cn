@@ -20,9 +20,11 @@ export URL="https://today-infra.cn/docs/$channel/reference"
 playbook=infra-docs/antora-playbook-pages.yml
 [[ ! -e $playbook && ! -e $destination ]] || exit 1
 supplemental=$(mktemp -d)
-trap 'rm -f "$playbook" "$supplemental/img/project-icon.svg" "$supplemental/partials/head-icons.hbs"; rmdir "$supplemental/img" "$supplemental/partials" "$supplemental"' EXIT
+trap 'rm -f "$playbook" "$supplemental/img/project-icon.svg" "$supplemental/img/logo.svg" "$supplemental/partials/head-icons.hbs"; rmdir "$supplemental/img" "$supplemental/partials" "$supplemental"' EXIT
 mkdir -p "$supplemental/img" "$supplemental/partials"
 cp .idea/icon.svg "$supplemental/img/project-icon.svg"
+# Replace the theme's header logo without overriding its layout or dark-mode styling.
+cp .idea/icon.svg "$supplemental/img/logo.svg"
 printf '%s\n' '<link rel="icon" href="{{{uiRootPath}}}/img/project-icon.svg" type="image/svg+xml">' > "$supplemental/partials/head-icons.hbs"
 sed -e 's/redirect_facility: httpd/redirect_facility: static/' \
     -e "s|primary-site-url: .*|primary-site-url: $URL|" \
@@ -45,6 +47,7 @@ api=infra-docs/build/docs/javadoc
 test -s "$reference/index.html"
 test -s "$reference/_/css/site.css"
 cmp .idea/icon.svg "$reference/_/img/project-icon.svg"
+cmp .idea/icon.svg "$reference/_/img/logo.svg"
 grep -Fq "<loc>$URL/" "$reference/sitemap.xml"
 test -s "$api/index.html"
 test -s "$api/element-list"
