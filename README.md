@@ -18,6 +18,7 @@ TODAY Infrastructure 的项目入口与官方文档站：
 - 官网首页、文档中心和 Antora 手册使用框架仓库的 `.idea/icon.svg`。本地预览官网时，可把它复制为 `assets/project-icon.svg`；Pages 会在打包时复制。
 - 根域名配置四条 A 记录：`185.199.108.153`、`185.199.109.153`、`185.199.110.153`、`185.199.111.153`。证书签发后在 Pages 设置中启用 **Enforce HTTPS**。
 
+- 在 **Settings → Secrets and variables → Actions → Variables** 设置仓库变量 `ICP_RECORD`，填写完整的 ICP 备案号（含网站序号）。下次构建后，首页和文档中心的页脚会显示备案号，并链接到工信部备案查询；未设置或留空时不显示。本地组装时可给 `scripts/assemble-docs.py` 传 `--icp-record '<备案号>'`。
 ### 归档一个版本
 
 1. 在 GitHub 上确认框架仓库存在对应的 `v<version>` 标签。手动运行 [归档工作流](.github/workflows/docs-archive.yml)，输入不带 `v` 的版本号。

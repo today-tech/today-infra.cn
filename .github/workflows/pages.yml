@@ -52,6 +52,7 @@ jobs:
           done <<< "$archives"
       - name: Assemble Pages artifact
         shell: bash
+          ICP_RECORD: ${{ vars.ICP_RECORD }}
         env:
           SITE_DIR: ${{ runner.temp }}/today-infra-site
         run: |
@@ -61,7 +62,8 @@ jobs:
           cp framework/.idea/icon.svg "$SITE_DIR/assets/project-icon.svg"
           python3 website/scripts/assemble-docs.py --site "$SITE_DIR" \
             --snapshot "$RUNNER_TEMP/snapshot" --archives "$RUNNER_TEMP/archives" \
-            --manifest website/docs/releases.json --template website/docs/index.html
+            --manifest website/docs/releases.json --template website/docs/index.html \
+            --icp-record="$ICP_RECORD"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:

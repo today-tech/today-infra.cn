@@ -98,7 +98,7 @@ def version_row(entry):
           f'<a href="{api}">Java API</a></li>')
 
 
-def assemble(site, snapshot, manifest_path, archives, template):
+def assemble(site, snapshot, manifest_path, archives, template, icp_record=''):
   latest, releases = archive_manifest(manifest_path)
   docs = site / 'docs'
   docs.mkdir()
@@ -128,8 +128,18 @@ def assemble(site, snapshot, manifest_path, archives, template):
   rows = '\n'.join(map(version_row, versions)) or '<li>暂无已归档版本。</li>'
   recommendation = (f'<a href="latest/">{html.escape(latest)}</a>' if latest
                     else '尚未指定推荐版本。')
-  (docs / 'index.html').write_text(template.read_text().replace('<!-- snapshot -->', version_row(snapshot_entry))
-                                 .replace('<!-- latest -->', recommendation).replace('<!-- releases -->', rows))
+  record = html.escape(icp_record.strip())
+  record_markup = (
+    f'<p class="site-record"><a href="https://beian.miit.gov.cn/">{record}</a></p>' if record else '')
+  homepage = site / 'index.html'
+  if homepage.is_file():
+    home_html = homepage.read_text(encoding='utf-8').replace('<!-- icp-record -->', record_markup)
+    homepage.write_text(home_html, encoding='utf-8')
+  docs_html = (template.read_text(encoding='utf-8')
+               .replace('<!-- snapshot -->', version_row(snapshot_entry))
+               .replace('<!-- latest -->', recommendation).replace('<!-- releases -->', rows)
+               .replace('<!-- icp-record -->', f'<footer>{record_markup}</footer>' if record_markup else ''))
+  (docs / 'index.html').write_text(docs_html, encoding='utf-8')
 
   # Preserve bookmarks from the original, unversioned Antora deployment.
   for source in (snapshot / 'reference').rglob('*.html'):
@@ -153,4 +163,5 @@ if __name__ == '__main__':
   for option in ('site', 'snapshot', 'archives', 'template'):
     parser.add_argument(f'--{option}', required=True, type=Path)
   parser.add_argument('--manifest', dest='manifest_path', required=True, type=Path)
+  parser.add_argument('--icp-record', default='', help='ICP filing number shown in the site footer')
   assemble(**vars(parser.parse_args()))
