@@ -19,6 +19,7 @@ VERSION = r'\d+\.\d+(?:\.\d+)?(?:-(?:Draft|Alpha|Beta|RC)\.\d+)?'
 LIMIT = 1_000_000_000  # GitHub Pages published site size limit
 FILES = ('reference/index.html', 'reference/_/css/site.css', 'reference/sitemap.xml',
          'api/index.html', 'api/element-list', 'api/allclasses-index.html')
+BUILD_TIME = re.compile(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC')
 
 
 def archive_manifest(path):
@@ -37,7 +38,7 @@ def archive_manifest(path):
   return manifest['latest'], versions
 
 
-def verify(directory, path, version, commit):
+def verify(directory, path, version, commit, require_build_time=False):
   for filename in FILES:
     file = directory / filename
     if not file.is_file() or file.stat().st_size == 0:
@@ -46,6 +47,12 @@ def verify(directory, path, version, commit):
     raise ValueError(f'Artifact version mismatch: {path}')
   if (directory / 'commit.txt').read_text().strip() != commit:
     raise ValueError(f'Artifact commit mismatch: {path}')
+  build_time_file = directory / 'build-time.txt'
+  if build_time_file.is_file():
+    if not BUILD_TIME.fullmatch(build_time_file.read_text().strip()):
+      raise ValueError(f'Invalid build time: {path}')
+  elif require_build_time:
+    raise ValueError(f'Missing build time: {path}')
   sitemap = (directory / 'reference/sitemap.xml').read_text()
   if f'<loc>{BASE}{path}/reference/' not in sitemap:
     raise ValueError(f'Incorrect Antora base URL: {path}')
@@ -107,7 +114,8 @@ def assemble(site, snapshot, manifest_path, archives, template, icp_record=ICP_R
   commit = (snapshot / 'commit.txt').read_text().strip()
   if not re.fullmatch(VERSION + '-SNAPSHOT', current) or not re.fullmatch('[0-9a-f]{40}', commit):
     raise ValueError('Invalid snapshot identity')
-  verify(snapshot, 'snapshot', current, commit)
+  verify(snapshot, 'snapshot', current, commit, require_build_time=True)
+  build_time = (snapshot / 'build-time.txt').read_text().strip()
   shutil.copytree(snapshot, docs / 'snapshot')
   redirect(docs / 'snapshot/index.html', BASE + 'snapshot/reference/')
   versions = []
@@ -134,11 +142,14 @@ def assemble(site, snapshot, manifest_path, archives, template, icp_record=ICP_R
     f'<p class="site-record"><a href="https://beian.miit.gov.cn/">{record}</a></p>' if record else '')
   homepage = site / 'index.html'
   if homepage.is_file():
-    home_html = homepage.read_text(encoding='utf-8').replace('<!-- icp-record -->', record_markup)
+    home_html = (homepage.read_text(encoding='utf-8')
+                 .replace('<!-- build-time -->', f'文档构建时间：{html.escape(build_time)}')
+                 .replace('<!-- icp-record -->', record_markup))
     homepage.write_text(home_html, encoding='utf-8')
   docs_html = (template.read_text(encoding='utf-8')
                .replace('<!-- snapshot -->', version_row(snapshot_entry))
                .replace('<!-- latest -->', recommendation).replace('<!-- releases -->', rows)
+               .replace('<!-- build-time -->', f'文档构建时间：{html.escape(build_time)}')
                .replace('<!-- icp-record -->', f'<footer>{record_markup}</footer>' if record_markup else ''))
   (docs / 'index.html').write_text(docs_html, encoding='utf-8')
 

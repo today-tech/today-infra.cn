@@ -199,6 +199,7 @@ h1 em, h2 em { color: var(--accent-text); font-style: normal; }
 .footer-links a { font-size: 13px; }
 .footer-links a:hover { color: var(--link-hover); }
 .footer-bottom { display: flex; justify-content: space-between; gap: 20px; margin-top: 60px; color: var(--faint); font-size: 11px; }
+.build-time { color: var(--faint); font-size: 11px; }
 .site-record { margin: 18px 0 0; padding-inline: 16px; text-align: center; font-size: 11px; }
 .site-record a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .site-record a:hover { color: var(--link-hover); }
